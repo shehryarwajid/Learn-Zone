@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LearnZone — Courses Platform (Demo)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;--glass: rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans',sans-serif}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071025 0%, #0b1220 100%);color:#e6eef4}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(6px)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700}
+    nav{display:flex;gap:12px}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}
+    nav a.active, nav a:hover{background:var(--glass);color:#fff}
+
+    .shell{max-width:1100px;margin:28px auto;padding:18px}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:center}
+    .bigcard{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:22px;border-radius:14px}
+    .search{display:flex;gap:8px;margin-top:12px}
+    .search input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);color:var(--muted)}
+
+    .courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    .course{background:var(--card);padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:10px}
+    .course h4{margin:0}
+    .meta{font-size:13px;color:var(--muted)}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:#042028;text-decoration:none;font-weight:600}
+
+    .sidebar .card{padding:12px;border-radius:10px;background:var(--card)}
+
+    footer{margin-top:28px;text-align:center;color:var(--muted);font-size:14px}
+
+    /* course detail */
+    .detail{margin-top:16px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:16px;border-radius:12px}
+
+    /* small screens */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr}
+      .courses-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:640px){
+      header{padding:12px}
+      .courses-grid{grid-template-columns:1fr}
+      .brand .text{display:none}
+      .hero{padding:8px}
+    }
+
+    /* toast */
+    .toast{position:fixed;right:18px;bottom:18px;background:#0b1720;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);display:none}
+
+    /* login modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);backdrop-filter:blur(4px);visibility:hidden;opacity:0;transition:all .18s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal .panel{width:360px;background:#07131a;padding:18px;border-radius:12px}
+    label{font-size:13px;color:var(--muted)}
+    input[type=text],input[type=password]{width:100%;padding:10px;margin-top:6px;margin-bottom:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+
+    .lang-toggle{display:flex;gap:6px;align-items:center}
+    .chip{cursor:pointer;padding:6px 8px;border-radius:8px;background:transparent;color:var(--muted)}
+    .chip.active{background:var(--glass);color:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">LZ</div>
+      <div class="text">
+        <div style="font-weight:700">LearnZone</div>
+        <div style="font-size:12px;color:var(--muted)">Courses • Tutorials • Practice</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#/" data-route="home" class="active">Home</a>
+      <a href="#/courses" data-route="courses">Courses</a>
+      <a href="#/my" data-route="my">My Courses</a>
+    </nav>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="lang-toggle">
+        <div class="chip active" data-lang="en">EN</div>
+        <div class="chip" data-lang="ur">اردو</div>
+      </div>
+      <button id="loginBtn" class="pill">Sign in</button>
+    </div>
+  </header>
+
+  <main class="shell" id="app">
+    <!-- content injected by JS -->
+  </main>
+
+  <footer class="shell">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>&copy; <span id="year"></span> LearnZone — Demo</div>
+      <div style="color:var(--muted)">Built for learning. No real purchases.</div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="modal">
+    <div class="panel">
+      <h3 id="modalTitle">Sign in</h3>
+      <label>Username</label>
+      <input id="username" type="text" placeholder="your name" />
+      <label>Password</label>
+      <input id="password" type="password" placeholder="password" />
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button id="closeModal" class="pill" style="background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)">Cancel</button>
+        <button id="doLogin" class="btn">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Sample data for courses ---
+    const COURSES = [
+      {id:1,category:'Freelancing',title:{en:'Freelancing Kickstart',ur:'فری لانسنگ شروعات'},desc:{en:'Learn freelancing marketplaces, profiles, proposals and getting your first clients.',ur:'فری لانس مارکیٹس، پروفائل، پروپوزل اور پہلا کلائنٹ حاصل کرنے کا کورس'},length:'6 lessons',level:'Beginner',price:0},
+      {id:2,category:'Programming',title:{en:'Python for Beginners',ur:'پائتھن بیگنرز'},desc:{en:'Core Python, small projects and interview prep.',ur:'پائتھن بنیادیات، چھوٹے پراجیکٹس اور انٹرویو تیاری'},length:'12 lessons',level:'Beginner',price:10},
+      {id:3,category:'Programming',title:{en:'Web Development (HTML/CSS/JS)',ur:'ویب ڈویلپمنٹ (HTML/CSS/JS)'},desc:{en:'Build real websites and interactive pages.',ur:'حقیقی ویب سائٹس اور انٹرایکٹو صفحات بنائیں'},length:'20 lessons',level:'Intermediate',price:20},
+      {id:4,category:'Gaming',title:{en:'Become a Pro Gamer',ur:'پروفیشنل گیمر بنیں'},desc:{en:'Tactics, setup and improving reflexes.',ur:'ٹیکٹکس، گیمنگ سیٹ اپ اور ریفلیکس کو بہتر بنائیں'},length:'8 lessons',level:'All Levels',price:5},
+      {id:5,category:'Design',title:{en:'UI/UX Basics',ur:'UI/UX بنیادیات'},desc:{en:'Design fundamentals, Figma basics and prototyping.',ur:'ڈیزائن کا تعارف، فیگما بنیادیات اور پروٹو ٹائپنگ'},length:'10 lessons',level:'Beginner',price:15}
+    ];
+
+    // --- Simple app state ---
+    const state = {user:null,lang:'en',enrolled: JSON.parse(localStorage.getItem('lz_enrolled')||'[]')};
+
+    // Helpers
+    const q=(s,root=document)=>root.querySelector(s);
+    const routeLinks = ()=>document.querySelectorAll('nav a');
+    const setActiveRoute = (route)=>{routeLinks().forEach(a=>a.classList.toggle('active', a.getAttribute('data-route')===route))}
+    const toast=(msg)=>{const t=q('#toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+
+    function render(){
+      const app = q('#app');
+      const hash = location.hash || '#/';
+      if(hash.startsWith('#/courses')) renderCourses();
+      else if(hash.startsWith('#/course/')) renderCourseDetail(+hash.split('/')[2]);
+      else if(hash.startsWith('#/my')) renderMyCourses();
+      else renderHome();
+    }
+
+    function t(key){ // translations simple
+      const en = {
+        'home.title':'Learn anything — free & paid courses',
+        'browse':'Browse courses',
+        'popular':'Popular courses',
+        'enroll':'Enroll',
+        'view':'View',
+        'login':'Sign in',
+        'logout':'Sign out',
+        'mycourses':'My Courses',
+        'nosaved':'No courses yet. Enroll to see them here.'
+      };
+      const ur = {
+        'home.title':'ہر چیز سیکھیں — مفت اور ادائیگی والے کورسز',
+        'browse':'کورسز دیکھیں',
+        'popular':'مقبول کورسز',
+        'enroll':'نام لکھوائیں',
+        'view':'دیکھیں',
+        'login':'لاگ ان',
+        'logout':'لاگ آؤٹ',
+        'mycourses':'میرے کورسز',
+        'nosaved':'ابھی کوئی کورس نہیں۔ اندراج کریں تاکہ یہاں دکھیں۔'
+      };
+      return state.lang==='en' ? (en[key]||key) : (ur[key]||key);
+    }
+
+    // --- Renderers ---
+    function renderHome(){
+      setActiveRoute('home');
+      const popular = COURSES.slice(0,3);
+      q('#year').textContent = new Date().getFullYear();
+      document.title = 'LearnZone — Home';
+      const html = `
+      <div class="hero">
+        <div class="bigcard">
+          <h1>${t('home.title')}</h1>
+          <p style="color:var(--muted);">${t('browse')} — ${COURSES.length} courses across categories.</p>
+          <div class="search">
+            <input id="searchInput" placeholder="Search courses, e.g. Python, freelancing..." />
+            <button id="doSearch" class="pill">Search</button>
+          </div>
+
+          <div class="courses-grid" id="homeGrid">
+            ${popular.map(c=>courseCard(c)).join('')}
+          </div>
+        </div>
+
+        <div class="sidebar">
+          <div class="card" style="margin-bottom:12px">
+            <h4>${t('popular')}</h4>
+            <p class="meta">${COURSES.map(c=>c.title[state.lang]).slice(0,5).join(' • ')}</p>
+          </div>
+
+          <div class="card">
+            <h4>Quick actions</h4>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <a class="pill" href="#/courses">See all</a>
+              <button class="pill" id="demoEnroll">Quick enroll</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      `;
+      q('#app').innerHTML = html;
+      q('#doSearch').addEventListener('click', ()=>{const qv=q('#searchInput').value.trim(); location.hash = '#/courses?q='+encodeURIComponent(qv) })
+      q('#demoEnroll').addEventListener('click', ()=>{if(!state.user){openModal();toast('Sign in to enroll');return} enrollCourse(1)})
+    }
+
+    function courseCard(c){
+      return `
+        <div class="course">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:13px;color:var(--muted)">${c.category}</div>
+              <h4>${c.title[state.lang]}</h4>
+              <div class="meta">${c.length} • ${c.level}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700">${c.price===0? 'Free' : '$'+c.price}</div>
+              <a class="btn" href="#/course/${c.id}">${t('view')}</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCourses(){
+      setActiveRoute('courses');
+      const url = new URL(location.href);
+      const qterm = url.searchParams.get('q')||'';
+      const filtered = COURSES.filter(c=>{
+        if(!qterm) return true;
+        const hay = (c.title.en + ' ' + c.title.ur + ' ' + c.category + ' ' + c.desc.en).toLowerCase();
+        return hay.includes(qterm.toLowerCase());
+      });
+      document.title = 'LearnZone — Courses';
+      q('#app').innerHTML = `
+        <div class="bigcard">
+          <h2>${t('browse')}</h2>
+          <p class="meta">Showing ${filtered.length} results ${qterm? 'for "'+qterm+'"':''}</p>
+          <div class="courses-grid">${filtered.map(courseCard).join('')}</div>
+        </div>
+      `;
+    }
+
+    function renderCourseDetail(id){
+      setActiveRoute('courses');
+      const c = COURSES.find(x=>x.id===id);
+      if(!c){q('#app').innerHTML='<div class="bigcard"><h3>Course not found</h3></div>';return}
+      const enrolled = state.enrolled.includes(c.id);
+      document.title = 'LearnZone — '+c.title.en;
+      q('#app').innerHTML = `
+        <div class="bigcard">
+          <div style="display:flex;gap:20px;align-items:flex-start;justify-content:space-between">
+            <div style="flex:1">
+              <h2>${c.title[state.lang]}</h2>
+              <div class="meta">${c.category} • ${c.length} • ${c.level}</div>
+              <p style="margin-top:12px;color:var(--muted)">${c.desc[state.lang]}</p>
+              <div class="detail">
+                <h4>What you'll learn</h4>
+                <ul>
+                  <li>Core concepts and hands-on practice</li>
+                  <li>Mini-projects to build a portfolio</li>
+                  <li>Tips, resources and next steps</li>
+                </ul>
+              </div>
+            </div>
+            <div style="width:260px">
+              <div class="card">
+                <div style="font-size:13px;color:var(--muted)">Price</div>
+                <div style="font-weight:700;margin:8px 0">${c.price===0?'Free':'$'+c.price}</div>
+                <div style="display:flex;gap:8px">
+                  <button id="enrollBtn" class="btn">${enrolled? 'Go to course' : (t('enroll'))}</button>
+                  <a class="pill" href="#/courses">Back</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      q('#enrollBtn').addEventListener('click', ()=>{ if(!state.user){openModal(); toast('Please sign in first'); return} if(enrolled){ toast('Opening course...'); location.hash = '#/my'; return } enrollCourse(id) })
+    }
+
+    function renderMyCourses(){
+      setActiveRoute('my');
+      document.title = 'LearnZone — My Courses';
+      const my = COURSES.filter(c=>state.enrolled.includes(c.id));
+      q('#app').innerHTML = `
+        <div class="bigcard">
+          <h2>${t('mycourses')}</h2>
+          <p class="meta">${state.user?('Signed in as '+state.user):'Not signed in'}</p>
+          <div style="margin-top:12px">${my.length? my.map(courseCard).join('') : '<div class="meta">'+t('nosaved')+'</div>'}</div>
+        </div>
+      `;
+    }
+
+    // --- Auth modal ---
+    function openModal(){ q('#modal').classList.add('show'); }
+    function closeModal(){ q('#modal').classList.remove('show'); }
+
+    // --- Actions ---
+    function enrollCourse(id){ if(!state.user){toast('Please sign in'); openModal();return} if(!state.enrolled.includes(id)){ state.enrolled.push(id); localStorage.setItem('lz_enrolled', JSON.stringify(state.enrolled)); toast('Enrolled successfully'); } else { toast('Already enrolled') } render(); }
+
+    // --- Init ---
+    window.addEventListener('hashchange', render);
+    window.addEventListener('load', ()=>{
+      // language toggle
+      document.querySelectorAll('.chip').forEach(el=>el.addEventListener('click', ()=>{
+        document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); state.lang = el.getAttribute('data-lang'); render();
+      }))
+
+      // login open
+      q('#loginBtn').addEventListener('click', ()=>{ openModal(); })
+      q('#closeModal').addEventListener('click', closeModal);
+      q('#doLogin').addEventListener('click', ()=>{
+        const u = q('#username').value.trim(); const p = q('#password').value.trim();
+        if(!u || !p){toast('Enter username & password');return}
+        // demo auth: accept anything
+        state.user = u; closeModal(); toast('Welcome, '+u); q('#loginBtn').textContent = 'Profile';
+        render();
+      })
+
+      // quick navigation links (delegation)
+      document.body.addEventListener('click', (e)=>{
+        if(e.target.matches('a[href^="#/course/"]')){
+          // let the router handle
+        }
+      })
+
+      // close modal on background click
+      q('#modal').addEventListener('click', (e)=>{ if(e.target===q('#modal')) closeModal(); })
+
+      // restore enrolled (already restored above)
+      render();
+    });
+  </script>
+</body>
+</html>
